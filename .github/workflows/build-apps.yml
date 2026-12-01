@@ -53,12 +53,15 @@ jobs:
       - name: Create platform folders and permissions
         run: dart run tool/setup.dart com.mailnest
       - run: flutter pub get
-      - name: First iOS build (creates the Podfile)
-        run: flutter build ios --release --no-codesign || true
-      - name: Set iOS minimum version and rebuild
+      - name: Build iOS app (unsigned)
         run: |
-          dart run tool/setup.dart com.mailnest
-          flutter build ios --release --no-codesign
+          set -o pipefail
+          if ! flutter build ios --release --no-codesign -v > ios-build.log 2>&1; then
+            echo "---- iOS build errors ----"
+            grep -n -i -E "error:|error \(xcode\)|fatal|failed" ios-build.log | grep -v -i "warning" | head -80
+            tail -60 ios-build.log
+            exit 1
+          fi
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
