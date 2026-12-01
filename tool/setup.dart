@@ -98,6 +98,13 @@ void _patchAndroidMinSdk() {
     s = s
         .replaceAll(RegExp(r'minSdk\s*=\s*flutter\.minSdkVersion'), 'minSdk = 24')
         .replaceAll(RegExp(r'minSdkVersion\s+flutter\.minSdkVersion'), 'minSdkVersion 24');
+    // Android's release lint step can crash on some plugin sources; it is not needed to build.
+    if (!s.contains('checkReleaseBuilds')) {
+      final lintBlock = path.endsWith('.kts')
+          ? '    lint {\n        checkReleaseBuilds = false\n    }\n'
+          : '    lintOptions {\n        checkReleaseBuilds false\n    }\n';
+      s = s.replaceFirst(RegExp(r'android\s*\{\n'), 'android {\n$lintBlock');
+    }
     file.writeAsStringSync(s);
     stdout.writeln('Android minimum version set to 7.0 (API 24) in $path.');
   }
