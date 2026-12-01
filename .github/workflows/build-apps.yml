@@ -1,0 +1,70 @@
+# Builds the installable apps in the cloud for free on GitHub.
+# Push this project to a GitHub repository, then open the "Actions" tab.
+# Each run produces downloadable files under "Artifacts":
+#   - MailNest-Android-APK  -> install directly on any Android 7.0+ phone
+#   - MailNest-Android-AAB  -> upload to Google Play
+#   - MailNest-iOS-unsigned -> sign in Xcode / Codemagic for TestFlight or the App Store
+name: Build apps
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create platform folders and permissions
+        run: dart run tool/setup.dart com.mailnest
+      - run: flutter pub get
+      - name: Unit tests
+        run: flutter test
+      - name: Build APK (one file for all phones)
+        run: flutter build apk --release
+      - name: Build App Bundle (for Google Play)
+        run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MailNest-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MailNest-Android-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create platform folders and permissions
+        run: dart run tool/setup.dart com.mailnest
+      - run: flutter pub get
+      - name: First iOS build (creates the Podfile)
+        run: flutter build ios --release --no-codesign || true
+      - name: Set iOS minimum version and rebuild
+        run: |
+          dart run tool/setup.dart com.mailnest
+          flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr MailNest-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MailNest-iOS-unsigned
+          path: MailNest-unsigned.ipa
