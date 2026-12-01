@@ -28,11 +28,21 @@ Future<void> main(List<String> args) async {
     }
   }
 
+  _removeTemplateTest();
   _patchAndroidManifest();
   _patchAndroidMinSdk();
   _patchInfoPlist();
   _patchPodfile();
   stdout.writeln('\nDone. Next: flutter pub get, then flutter run');
+}
+
+/// `flutter create` adds a counter-app test that does not apply to MailNest.
+void _removeTemplateTest() {
+  final file = File('test/widget_test.dart');
+  if (file.existsSync() && file.readAsStringSync().contains('MyApp')) {
+    file.deleteSync();
+    stdout.writeln('Removed template test/widget_test.dart.');
+  }
 }
 
 void _patchAndroidManifest() {
@@ -126,9 +136,9 @@ void _patchPodfile() {
   final file = File('ios/Podfile');
   if (!file.existsSync()) return;
   final s = file.readAsStringSync();
-  final patched = s.replaceFirst(RegExp(r"^#\s*platform :ios, '[\d.]+'", multiLine: true), "platform :ios, '13.0'");
+  final patched = s.replaceFirst(RegExp(r"^#\s*platform :ios, '[\d.]+'", multiLine: true), "platform :ios, '15.0'");
   if (patched != s) {
     file.writeAsStringSync(patched);
-    stdout.writeln('iOS minimum version set to 13.0 in Podfile.');
+    stdout.writeln('iOS minimum version set to 15.0 in Podfile.');
   }
 }

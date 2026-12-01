@@ -49,7 +49,7 @@ Read, search, reply to and write email using only your voice, and send **video m
 | | |
 |---|---|
 | Android | **Android 7.0 or newer** (covers almost every Android phone in use). Speech uses the Google app / Speech Services. |
-| iPhone | **iOS 13 or newer** |
+| iPhone | **iOS 15 or newer** |
 | To build | Flutter 3.22+ (stable). Or skip installing anything and use the free cloud build below. |
 
 ---
@@ -84,7 +84,7 @@ flutter build appbundle --release    # Android App Bundle for Google Play
 flutter build ipa --release          # iOS (on a Mac with Xcode and your Apple team set)
 ```
 On iOS, if `pod install` reports a platform error, run `dart run tool/setup.dart` again after the first build.
-It sets `platform :ios, '13.0'` in `ios/Podfile`. To run the unit tests: `flutter test`.
+It sets `platform :ios, '15.0'` in `ios/Podfile`. To run the unit tests: `flutter test`.
 
 ---
 

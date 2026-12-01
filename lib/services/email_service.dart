@@ -1,4 +1,5 @@
-import 'package:enough_mail/enough_mail.dart';
+// enough_mail has its own MailAccount class; we use ours.
+import 'package:enough_mail/enough_mail.dart' hide MailAccount;
 
 import '../models/account.dart';
 import '../models/attachment.dart';
